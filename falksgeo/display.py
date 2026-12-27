@@ -8,19 +8,28 @@ from functools import wraps
 
 class PercentDisplay(object):
     """
-    Display progress in a loop
+    Display progress in a loop.
+
+    Pass count for inputs without a length, e.g. PercentDisplay(rows, count=20).
+    The caller iterates over rows and calls inc() after each item. An explicit
+    count takes precedence over len(collection) and never consumes the input.
     """
 
     def __init__(self, collection, count=None, percent_step=1, limit=None):
-        self.count = len(collection) if collection else count
+        if count is None:
+            try:
+                count = len(collection)
+            except TypeError as exc:
+                raise TypeError('Provide count for inputs without a length') from exc
+        self.count = count
         self.brk = int(self.count/100*percent_step) + 1
         self.counter = 0
         self.limit = limit
         self.display()
 
     def display(self):
-        sys.stdout.write(
-            ''.join([str(int(self.counter/self.count * 100)), '%', '\r']))
+        percent = int(self.counter / self.count * 100) if self.count else 100
+        sys.stdout.write(f'{percent}%\r')
         sys.stdout.flush()
 
     def check_debug(self):
